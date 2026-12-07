@@ -44,6 +44,7 @@ const TEXT_FIELDS = [
   "youtubeUrl",
   "probabilityUrl",
   "policyUrl",
+  "discordUrl",
 ] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
 
@@ -88,6 +89,7 @@ const COLUMN: Record<TextField, string> = {
   youtubeUrl: "youtube_id",
   probabilityUrl: "probability_url",
   policyUrl: "policy_url",
+  discordUrl: "discord_url",
 };
 
 const httpUrl = z
@@ -136,6 +138,7 @@ export const gamePageSchema = z
       .refine((value) => value === "" || parseYouTubeId(value) !== null, "youtube"),
     probabilityUrl: httpUrl,
     policyUrl: httpUrl,
+    discordUrl: httpUrl,
   })
   // 공개하려면 주소와 한국어 제목은 있어야 한다. 나머지는 비어 있으면 웹에서 그 칸을 숨긴다.
   .superRefine((value, ctx) => {

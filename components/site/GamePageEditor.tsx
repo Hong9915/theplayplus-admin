@@ -299,6 +299,9 @@ export default function GamePageEditor({
             <Field label="운영정책" hint="웹사이트 게임 상세 맨 아래 '운영정책' 링크가 이 주소로 갑니다. 네이버 라운지 운영정책 글 주소를 넣으세요." error={errorFor("policyUrl")}>
               <input {...text("policyUrl")} type="url" placeholder="https://game.naver.com/lounge/…/board/detail/…" />
             </Field>
+            <Field label="디스코드" hint="웹사이트 게임 상세의 네이버 라운지 버튼 옆에 디스코드 버튼이 이 주소로 나옵니다." error={errorFor("discordUrl")}>
+              <input {...text("discordUrl")} type="url" placeholder="https://discord.gg/…" />
+            </Field>
           </div>
         </Section>
 
