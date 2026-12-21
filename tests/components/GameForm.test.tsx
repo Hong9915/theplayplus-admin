@@ -61,7 +61,7 @@ describe("GameForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "게임 추가" }));
 
     expect(
-      await screen.findByText("게임은 추가되었지만 로고 업로드에 실패했습니다. 로고는 나중에 다시 등록해주세요.")
+      await screen.findByText("게임은 추가되었지만 로고 업로드에 실패했습니다. 게임 설정의 \"로고\"에서 다시 등록해주세요.")
     ).toBeInTheDocument();
     // The game really exists, so the caller still has to refresh its list.
     expect(onCreated).toHaveBeenCalledWith(createdGame, "logo_upload_failed");
@@ -108,7 +108,7 @@ describe("GameForm", () => {
       applyAccept: false,
     });
 
-    expect(await screen.findByText("이미지 파일만 등록할 수 있습니다.")).toBeInTheDocument();
+    expect(await screen.findByText("PNG, JPG, WEBP, GIF 이미지만 등록할 수 있습니다.")).toBeInTheDocument();
     expect(screen.queryByText("notes.txt")).not.toBeInTheDocument();
   });
 

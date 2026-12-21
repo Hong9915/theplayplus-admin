@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { GameRow } from "@/lib/categories";
 import StatusMessage from "@/components/ui/StatusMessage";
-
-const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+import { LOGO_PROBLEM_TEXT, checkLogo } from "@/lib/logo-rules";
 
 const byteFormat = new Intl.NumberFormat("ko-KR", { style: "unit", unit: "byte", unitDisplay: "short", maximumFractionDigits: 0 });
 const kilobyteFormat = new Intl.NumberFormat("ko-KR", { style: "unit", unit: "kilobyte", unitDisplay: "short", maximumFractionDigits: 1 });
@@ -85,14 +84,10 @@ export default function GameForm({
       clearLogo();
       return;
     }
-    if (!picked.type.startsWith("image/")) {
+    const problem = checkLogo(picked);
+    if (problem) {
       clearLogo();
-      setLogoError("이미지 파일만 등록할 수 있습니다.");
-      return;
-    }
-    if (picked.size > MAX_LOGO_BYTES) {
-      clearLogo();
-      setLogoError("로고 이미지는 2MB 이하만 등록할 수 있습니다.");
+      setLogoError(LOGO_PROBLEM_TEXT[problem]);
       return;
     }
     setLogoError(null);
@@ -168,7 +163,7 @@ export default function GameForm({
 
     if (json.warning === "logo_upload_failed") {
       setMessageTone("warning");
-      setMessage("게임은 추가되었지만 로고 업로드에 실패했습니다. 로고는 나중에 다시 등록해주세요.");
+      setMessage("게임은 추가되었지만 로고 업로드에 실패했습니다. 게임 설정의 \"로고\"에서 다시 등록해주세요.");
       onCreated(json.game, json.warning);
       return;
     }
