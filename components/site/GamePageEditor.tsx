@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type Rea
 import { useRouter } from "next/navigation";
 import StatusMessage from "@/components/ui/StatusMessage";
 import { shrinkImage } from "@/lib/shrink-image";
+import { getGameLogoPublicUrl } from "@/lib/storage";
+import { LOGO_PROBLEM_TEXT, LOGO_TYPES, MAX_LOGO_BYTES, checkLogo, type LogoProblem } from "@/lib/logo-rules";
 import {
   MAX_IMAGE_BYTES,
   MAX_SCREENSHOTS,
@@ -88,9 +90,12 @@ export default function GamePageEditor({
   page,
   order,
   loungeId,
+  logoPath,
   siteUrl,
 }: {
   page: GamePage;
+  /** 게임 로고(games.logo_path). 게임 페이지가 아니라 게임에 저장된다. */
+  logoPath: string | null;
   /** 웹사이트 게임 목록 순서(이 게임 포함). */
   order: GamePageOrderItem[];
   /** 문의함에서 연결한 네이버 라운지 ID. 웹사이트 공지사항과 라운지 버튼이 여기서 나온다. */
@@ -305,7 +310,7 @@ export default function GamePageEditor({
           </div>
         </Section>
 
-        <ImageSection page={page} />
+        <ImageSection page={page} logoPath={logoPath} />
 
         <Section id="notice" title="공지사항" description="웹사이트 공지사항 탭은 네이버 라운지의 '공지사항' 게시판 글을 그대로 보여줍니다.">
           {loungeId ? (
@@ -460,7 +465,69 @@ function PageOrder({ gameId, items: initial }: { gameId: string; items: GamePage
   );
 }
 
-function ImageSection({ page }: { page: GamePage }) {
+/** 게임 로고(games.logo_path). 게임 페이지 행이 아니라 게임에 저장하므로 다른 이미지와 API가 다르다. */
+function LogoSlot({ gameId, logoPath }: { gameId: string; logoPath: string | null }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const url = getGameLogoPublicUrl(logoPath);
+
+  async function upload(picked: File) {
+    setError(null);
+    if (checkLogo(picked) === "not_image") return setError(LOGO_PROBLEM_TEXT.not_image);
+    setBusy(true);
+    try {
+      const file = picked.size > MAX_LOGO_BYTES ? await shrinkImage(picked, MAX_LOGO_BYTES) : picked;
+      if (!file) {
+        setError(LOGO_PROBLEM_TEXT.too_large);
+      } else {
+        const formData = new FormData();
+        formData.set("file", file);
+        const response = await fetch(`/api/games/${gameId}/logo`, { method: "POST", body: formData });
+        const json: { success: boolean; error?: string } = await response.json();
+        if (json.success) router.refresh();
+        else setError(LOGO_PROBLEM_TEXT[json.error as LogoProblem] ?? "로고를 올리지 못했습니다. 다시 시도해주세요.");
+      }
+    } catch {
+      setError("로고를 올리지 못했습니다. 다시 시도해주세요.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className="flex flex-col gap-2 min-w-0">
+      <span className="text-[13px] font-semibold text-ink-2">로고</span>
+      <div className="aspect-video w-full rounded-xl ring-1 ring-line-soft bg-well overflow-hidden flex items-center justify-center">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt="로고 미리보기" className="h-full aspect-square object-cover" />
+        ) : (
+          <span className="text-[12.5px] text-muted">이미지 없음</span>
+        )}
+      </div>
+      <span className="text-[12.5px] text-muted">고객센터 게임 선택과 관리자 왼쪽 게임 목록에 나오는 이미지. 정사각형 권장.</span>
+      <div className="flex gap-2">
+        <label className={`${BTN_GHOST} ${busy ? "pointer-events-none opacity-60" : ""}`}>
+          {busy ? "올리는 중…" : logoPath ? "바꾸기" : "올리기"}
+          <input
+            type="file"
+            accept={LOGO_TYPES.join(",")}
+            aria-label="로고 이미지 파일"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
+        </label>
+      </div>
+      <StatusMessage className="text-[12.5px] font-medium">{error}</StatusMessage>
+    </div>
+  );
+}
+
+function ImageSection({ page, logoPath }: { page: GamePage; logoPath: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   // 오류는 누른 버튼 바로 아래에 띄운다(kv·card·screenshot, 지우기는 그 이미지의 kind).
@@ -529,7 +596,7 @@ function ImageSection({ page }: { page: GamePage }) {
   }
 
   return (
-    <Section id="images" title="이미지" description="올리면 바로 저장됩니다. 4MB가 넘는 이미지는 올릴 때 자동으로 줄입니다.">
+    <Section id="images" title="이미지" description="올리면 바로 저장됩니다. 4MB(로고는 2MB)가 넘는 이미지는 올릴 때 자동으로 줄입니다.">
       <div className="grid gap-5 sm:grid-cols-2">
         {IMAGE_SLOTS.map((slot) => {
           const path = slot.kind === "kv" ? page.kvPath : page.cardPath;
@@ -565,6 +632,7 @@ function ImageSection({ page }: { page: GamePage }) {
             </div>
           );
         })}
+        <LogoSlot gameId={page.gameId} logoPath={logoPath} />
       </div>
 
       <div className="flex flex-col gap-2">

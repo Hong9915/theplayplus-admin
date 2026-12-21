@@ -49,29 +49,6 @@ describe("GameSettingsDrawer", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "부제" })).not.toBeInTheDocument());
   });
 
-  it("uploads a new logo, and refuses a file that is not an image", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ success: true, logoPath: "g1/new.png" }) });
-    global.fetch = fetchMock as never;
-    render(<GameSettingsDrawer game={game} inquiryCount={0} />);
-    await userEvent.click(screen.getByRole("button", { name: "게임 설정" }));
-    await userEvent.click(screen.getByRole("button", { name: "로고" }));
-    const dialog = screen.getByRole("dialog", { name: "로고" });
-    const input = within(dialog).getByLabelText(/이미지 선택/);
-    const save = within(dialog).getByRole("button", { name: "저장" });
-    expect(save).toBeDisabled();
-
-    await userEvent.setup({ applyAccept: false }).upload(input, new File(["x"], "a.txt", { type: "text/plain" }));
-    expect(within(dialog).getByText(/이미지만 등록/)).toBeInTheDocument();
-    expect(save).toBeDisabled();
-
-    const file = new File(["x"], "logo.png", { type: "image/png" });
-    await userEvent.upload(input, file);
-    await userEvent.click(save);
-    expect(fetchMock).toHaveBeenCalledWith("/api/games/g1/logo", expect.objectContaining({ method: "POST" }));
-    expect((fetchMock.mock.calls[0][1].body as FormData).get("file")).toBeInstanceOf(File);
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "로고" })).not.toBeInTheDocument());
-  });
-
   it("asks before deleting, and Escape closes only the confirmation", async () => {
     render(<GameSettingsDrawer game={game} inquiryCount={3} />);
     await userEvent.click(screen.getByRole("button", { name: "게임 설정" }));

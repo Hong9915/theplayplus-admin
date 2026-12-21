@@ -44,7 +44,7 @@ export default async function GameSitePage({ params }: { params: { gameId: strin
       }
     >
       {/* 아래 여백 없음: 편집기의 저장 바(sticky bottom-0)가 작업면 맨 아래에 붙게 한다. */}
-      <GamePageEditor key={current.gameId} page={current} order={pageOrder} loungeId={game.naverLoungeId ?? null} siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? null} />
+      <GamePageEditor key={current.gameId} page={current} order={pageOrder} logoPath={game.logoPath} loungeId={game.naverLoungeId ?? null} siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? null} />
     </SubpageShell>
   );
 }

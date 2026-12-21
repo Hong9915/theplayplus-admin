@@ -163,7 +163,7 @@ export default function GameForm({
 
     if (json.warning === "logo_upload_failed") {
       setMessageTone("warning");
-      setMessage("게임은 추가되었지만 로고 업로드에 실패했습니다. 게임 설정의 \"로고\"에서 다시 등록해주세요.");
+      setMessage("게임은 추가되었지만 로고 업로드에 실패했습니다. '웹사이트 게임 페이지'의 이미지에서 다시 등록해주세요.");
       onCreated(json.game, json.warning);
       return;
     }

@@ -7,7 +7,6 @@ import Dialog from "@/components/ui/Dialog";
 import SettingsIcon from "@/components/ui/SettingsIcon";
 import LoungeConnectDialog from "@/components/inbox/LoungeConnectDialog";
 import DeleteGameButton from "@/components/games/DeleteGameButton";
-import GameLogoDialog from "@/components/games/GameLogoDialog";
 import GameSubtitleDialog from "@/components/games/GameSubtitleDialog";
 
 type Phase = "closed" | "open" | "closing";
@@ -27,7 +26,7 @@ function SettingsLink({ href, title, hint, icon }: { href: string; title: string
 }
 
 /**
- * 매일 쓰지는 않는 게임 설정(로고·부제·템플릿·문의 유형·웹사이트 페이지·라운지 연결)과 되돌릴 수 없는 삭제를
+ * 매일 쓰지는 않는 게임 설정(부제·템플릿·문의 유형·웹사이트 페이지·라운지 연결)과 되돌릴 수 없는 삭제를
  * 문의함 화면에서 한 단계 안으로 넣는다. 오른쪽에서 들어와 같은 길로 나간다.
  */
 export default function GameSettingsDrawer({ game, inquiryCount }: { game: GameRow; inquiryCount: number }) {
@@ -83,7 +82,6 @@ export default function GameSettingsDrawer({ game, inquiryCount }: { game: GameR
           </header>
 
           <div className="flex-1 flex flex-col gap-1 px-3.5 py-3">
-            <GameLogoDialog gameId={game.id} logoPath={game.logoPath} />
             <GameSubtitleDialog gameId={game.id} subtitle={game.subtitle ?? null} />
             <SettingsLink
               href={`/games/${game.id}/templates`}

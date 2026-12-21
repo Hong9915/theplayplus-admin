@@ -11,7 +11,7 @@ function fail(error: string, status: number) {
   return NextResponse.json({ success: false, error }, { status });
 }
 
-/** 게임 설정 서랍의 "로고" 저장. 새 파일을 올리고 게임에 연결한 뒤 옛 파일을 지운다. */
+/** "웹사이트 게임 페이지" 이미지 칸의 로고 저장. 새 파일을 올리고 게임에 연결한 뒤 옛 파일을 지운다. */
 export async function POST(request: Request, { params }: { params: { gameId: string } }) {
   if (!(await requireAdminSession())) return fail("unauthorized", 401);
 
